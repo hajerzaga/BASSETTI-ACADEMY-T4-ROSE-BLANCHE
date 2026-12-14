@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évaluation T4 : analyse réglementaire et gouvernance de l’IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Charte BASSETTI : orange EC6408, anthracite 423435 */
+  --bg:#F1EFEE;--surface:#FFFFFF;--field:#FAF8F7;--ink:#423435;--muted:#646363;--line:#DED7D5;
+  --accent:#EC6408;--accent-ink:#FFFFFF;--accent-soft:#FDF0E4;--accent-mid:#F6AD83;
+  --ok:#EC6408;--ok-soft:#FDF0E4;--warn:#878786;--warn-soft:#F2EFEE;--err:#B3261E;
+  --brand:#423435;--radius:5px;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#191415;--surface:#241E1F;--field:#1E1819;--ink:#F1EDEB;--muted:#A99E9C;--line:#3B3233;
+    --accent:#FF7A1F;--accent-ink:#2A2223;--accent-soft:#3A2A1E;--accent-mid:#B5753F;
+    --ok:#FF7A1F;--ok-soft:#36261C;--warn:#8B8180;--warn-soft:#2B2526;--err:#F2B8B5;
+    --brand:#120E0F;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* Bandeau de marque */
+.brand{background:#FFFFFF;border-bottom:3px solid #EC6408}
+.brand-in{max-width:720px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand img{height:52px;width:auto;display:block;flex:none}
+.brand .tag{margin-left:auto;color:#878786;font-size:12px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+@media (max-width:560px){.brand .tag{display:none}.brand img{height:44px}}
+
+.wrap{max-width:720px;margin:0 auto;padding:36px 20px 72px}
+header{margin-bottom:26px}
+h1{font-size:30px;line-height:1.2;font-weight:600;margin:0;letter-spacing:-.01em}
+h1::after{content:"";display:block;width:64px;height:3px;background:var(--accent);margin-top:12px}
+.intro{color:var(--muted);margin:14px 0 0;max-width:62ch;white-space:pre-line}
+h2{font-size:21px;line-height:1.35;font-weight:600;margin:0 0 18px}
+h3{font-size:17px;font-weight:600;margin:30px 0 12px;color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+@media (max-width:520px){.panel{padding:20px}.wrap{padding-top:24px}h1{font-size:25px}}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+
+/* Formulaire */
+.field{margin-bottom:20px}
+.lbl{display:block;font-weight:500;margin-bottom:6px}
+.req{color:var(--err)}
+.help{font-size:14px;color:var(--muted);margin:-2px 0 8px}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{
+  width:100%;font:inherit;color:inherit;background:var(--field);
+  border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+select:disabled{opacity:1;color:var(--ink);background:var(--bg);cursor:default}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--err)}
+.err-msg{color:var(--err);font-size:14px;margin-top:6px}
+
+/* Boutons */
+.btn{font:inherit;font-weight:500;border-radius:var(--radius);padding:11px 22px;cursor:pointer;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.actions.end{justify-content:flex-end}
+.send-err{color:var(--err);font-size:14px;margin-top:14px}
+
+/* Questions */
+.progress{margin-bottom:24px}
+.count{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font-size:14px;color:var(--muted);margin-bottom:8px}
+.chrono{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .35s ease}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:20px;line-height:1.4;font-weight:600;padding:0;margin-bottom:8px}
+.multi{font-size:14px;color:var(--muted);margin:0 0 16px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;cursor:pointer;background:var(--surface);position:relative}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin:3px 0 0;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.opt input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt .key{position:absolute;right:10px;top:10px;font-size:11px;color:var(--muted);
+  border:1px solid var(--line);border-radius:3px;padding:0 5px;line-height:17px}
+.opt.on .key{border-color:var(--accent);color:var(--accent)}
+@media (max-width:560px){.opt .key{display:none}}
+.opt.idk{border-style:dashed;color:var(--muted)}
+.opt.idk.on{color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin:14px 0 0}
+
+/* Reprise de test */
+.resume{border-left:3px solid var(--accent);background:var(--accent-soft);
+  border-radius:0 var(--radius) var(--radius) 0;padding:16px 18px;margin-bottom:22px}
+.resume p{margin:0 0 10px}
+.resume .actions{margin-top:0}
+
+/* Bilan */
+.result-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;margin-bottom:22px}
+.score{font-size:60px;font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+.score small{font-size:26px;font-weight:500;margin-left:2px}
+.lvl-name{font-size:20px;font-weight:600}
+.lvl-code{color:var(--muted)}
+.scale{display:grid;gap:4px;margin-bottom:6px}
+.scale span{height:10px;border-radius:2px;background:var(--line)}
+.scale span.past{background:var(--accent-mid)}
+.scale span.now{background:var(--accent)}
+.scale-labels{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.scale-labels b{color:var(--ink);font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.axis:last-of-type{border-bottom:0}
+.axis .track{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.axis .track i{display:block;height:100%;width:0;background:var(--accent-mid);transition:width .6s ease}
+.axis .track i.hi{background:var(--accent)}
+.axis .track i.lo{background:#C4B9B9}
+.axis .pct{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.axis{grid-template-columns:minmax(0,1fr) 44px}.axis .track{grid-column:1 / -1;order:3}}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.items li{border-radius:var(--radius);padding:12px 14px;border-left:3px solid transparent}
+.items.good li{background:var(--ok-soft);border-left-color:var(--ok)}
+.items.todo li{background:var(--warn-soft);border-left-color:var(--warn)}
+.items .mod{display:block;font-size:14px;margin-top:2px;color:var(--muted)}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px;color:var(--muted)}
+.linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fin{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);white-space:pre-line}
+.ref{font-size:13px;color:var(--muted);margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.corr{border-top:1px solid var(--line);padding:14px 0}
+.corr p{margin:4px 0}
+.corr .verdict{font-weight:600}
+.corr .verdict.ok{color:var(--accent)}
+.corr .verdict.ko{color:var(--muted)}
+/* Exercice de rédaction */
+.brief{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 var(--radius) var(--radius) 0;margin:0 0 20px}
+textarea.prompt{min-height:150px}
+textarea[readonly]{background:var(--bg)}
+.crit{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.crit input{margin:4px 0 0;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.crit b{display:block;font-weight:600}
+.crit span{font-size:14px;color:var(--muted)}
+.model{border:1px solid var(--line);background:var(--field);border-radius:var(--radius);padding:14px 16px;margin:18px 0 6px;white-space:pre-line}
+.model h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--accent)}
+
+/* Bilan au format KPI */
+.bilan .b-title{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,4.6vw,2.4rem);line-height:1.1;margin-bottom:10px}
+.b-lede{color:var(--muted);max-width:62ch;margin-bottom:24px}
+.b-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:stretch;margin-bottom:8px}
+@media (max-width:620px){.b-head{grid-template-columns:1fr}}
+.badge{border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 14px;background:var(--field)}
+.badge .lvl{font-family:var(--serif);font-size:2.2rem;line-height:1;color:var(--accent)}
+.badge .b-score{font-family:var(--mono);font-size:13px;color:var(--muted);margin:6px 0 14px}
+.ladder{display:grid;gap:4px}
+.rung{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:5px 10px;border-radius:3px;background:var(--bg);color:var(--muted)}
+.rung.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.rung.was{outline:1px dashed var(--accent-mid);color:var(--ink)}
+.rung em{font-style:normal;font-family:var(--mono);font-size:11px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--radius)}
+.kpis div{padding:14px 16px;border-bottom:1px solid var(--line)}
+.kpis div:nth-child(odd){border-right:1px solid var(--line)}
+.kpis div:nth-last-child(-n+2){border-bottom:0}
+.kpis b{display:block;font-family:var(--mono);font-weight:500;font-size:1.7rem;line-height:1.15;color:var(--accent)}
+.kpis span{font-size:12.5px;color:var(--muted)}
+.scale-kpi{padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.scale-kpi:last-of-type{border-bottom:0}
+.scale-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.scale-name{font-weight:500}
+.scale-val{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.delta{display:inline-block;margin-left:8px;padding:0 6px;border-radius:3px;font-weight:500}
+.delta.up{background:var(--accent);color:var(--accent-ink)}
+.delta.down{background:var(--warn-soft);color:var(--ink)}
+.delta.flat{background:var(--bg);color:var(--muted)}
+.gauge{position:relative;height:10px;background:var(--line);border-radius:2px}
+.gauge i{display:block;height:100%;width:0;border-radius:2px;transition:width .6s ease}
+.gauge.g-ok i{background:var(--accent)}
+.gauge.g-mid i{background:var(--accent-mid)}
+.gauge.g-low i{background:#C4B9B9}
+.gauge .t0mark{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:var(--ink)}
+.ticks{position:relative;height:16px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.ticks span{position:absolute;top:3px;transform:translateX(-1px)}
+.notions{margin:0;padding-left:18px;columns:2;column-gap:28px;font-size:14px}
+@media (max-width:620px){.notions{columns:1}}
+.notions li{break-inside:avoid;margin-bottom:4px}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+/* Trajectoire T0 → T4 */
+.traj{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:end;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 12px;background:var(--field)}
+.traj .step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.traj .step b{font-family:var(--mono);font-weight:500;font-size:15px;color:var(--ink)}
+.traj .step.now b{color:var(--accent)}
+.traj .step span{font-size:12.5px;color:var(--muted)}
+.traj .step.now span{color:var(--ink);font-weight:600}
+.traj .col{position:relative;width:min(56px,70%);height:110px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.traj .col i{display:block;width:100%;height:0;background:#9A8E8F;border-radius:4px 4px 0 0;transition:height .6s ease}
+.traj .step.now .col i{background:var(--accent)}
+.traj .step.none .col{border-bottom-style:dashed}
+@media print{.traj .col i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media (prefers-color-scheme:dark){.traj .col i{background:#8B8180}}
+@media print{
+  .gauge i,.gauge .t0mark,.rung.on,.delta.up{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Impression du bilan */
+@media print{
+  body{background:#fff}
+  .brand{border-bottom:3px solid #EC6408}
+  .noprint,.topbar,.actions{display:none!important}
+  .wrap{padding:0 0 20px}
+  .panel{border:0;padding:0}
+  .items li{border:1px solid #DED7D5}
+  .axis .track i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="brand">
+  <div class="brand-in">
+    <img src="data:image/png;base64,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" alt="BASSETTI Academy">
+    <span class="tag">Évaluation T4 · Juridique</span>
+  </div>
+</div>
+<div class="wrap">
+  <header>
+    <h1 id="titre">Évaluation T4 : analyse réglementaire et gouvernance de l’IA</h1>
+    <p class="intro" id="intro" hidden></p>
+    <div class="topbar" id="session" hidden>
+      <span id="session-nom"></span>
+      <button type="button" class="linkbtn" id="deconnexion">Se déconnecter</button>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     1. CONFIGURATION – c’est la seule partie à modifier
+     ===================================================================== */
+
+  const CONFIG = {
+    // Lien prérempli du Google Form « Évaluation T4 – Juridique », affiché dans le journal d’exécution
+    // de creerFormulaireT4() (fichier T4_Juridique.gs). Le coller ici, entre les guillemets.
+    // Ne pas réutiliser le formulaire du T3 : chaque évaluation a son propre formulaire.
+    lienPrerempli: "https://docs.google.com/forms/d/e/1FAIpQLScsP266R1ZTVqY3DcgeHWksZ-ke59mWRtDLWQV4u98bjLO1SA/viewform?usp=pp_url&entry.1622022730=identifiant&entry.80883738=nom&entry.1717804094=prenom&entry.295718405=email&entry.444017313=direction&entry.1122267773=poste&entry.912451441=score&entry.190333504=niveau&entry.1545507742=cult&entry.546112360=prat&entry.1054648454=prom&entry.1765397617=crit&entry.453332744=secu&entry.1922173417=meti&entry.1577807431=seance1&entry.1510059005=seance2&entry.1911501559=ref_test&entry.1662572665=ref_score&entry.248212906=progression&entry.1947131958=progression_t0&entry.830784693=historique&entry.1638726938=competences&entry.1770861986=progres&entry.717931544=a_consolider&entry.1036997699=notions_a_revoir&entry.784666004=prompt_texte&entry.666726145=prompt_auto&entry.1898748179=retenu&entry.851853611=flou&entry.1734636632=detail&entry.109033810=duree",
+
+    titre: "Évaluation T4 : analyse réglementaire et gouvernance de l’IA",
+    intro: "Cette évaluation dure environ 15 minutes. Elle porte sur le Jour 2 de la formation juridique (analyse réglementaire multi-sources, registre d’obligations, matrice de risques, gouvernance et sécurité des usages de l’IA) et mesure votre progression depuis le test de positionnement.\nSi vous ne connaissez pas la réponse, choisissez « Je ne sais pas » : c’est plus utile qu’une réponse au hasard pour préparer le suivi après la formation. Vos réponses sont enregistrées au fur et à mesure.",
+    messageFin: "Merci. Ce bilan clôt la formation « IA appliquée au juridique ». Vos réponses orientent le suivi après la formation : les notions les moins acquises du groupe seront reprises lors des retours d’expérience.",
+
+    melangerQuestions: false,   // true : ordre des questions aléatoire
+    melangerOptions: false,     // true : ordre des réponses aléatoire
+    jeNeSaisPas: true,          // true : ajoute la réponse « Je ne sais pas » (comptée fausse)
+    afficherCorrection: true,   // true : le candidat voit la correction à la fin
+    seuilFort: 70,              // % minimum pour un point fort
+    seuilFaible: 50             // % en dessous duquel une compétence est à consolider
+  };
+
+  // Mot de passe commun : même empreinte que pour les évaluations précédentes, le mot de passe ne change pas.
+  // accepte: false  → seul le mot de passe personnel permet de se connecter.
+  const COMPTE_COMMUN = {
+    identifiant: "test",
+    empreinte: "25deaac135aa323dc666c2d5c4869b2d76f7bae6b404cb835260c974707dc675",
+    accepte: true
+  };
+
+  // Participants : uniquement l’Équipe Juridique (+ comptes Bassetti Academy et formateur pour les essais).
+  // Mots de passe personnels identiques aux évaluations précédentes (seule l’empreinte figure ici).
+  // t0, t1, t2, t3 = scores des évaluations précédentes, repris des bilans individuels.
+  // Le bilan compare au dernier test passé (T3, sinon T2, sinon T1, sinon T0).
+  const PARTICIPANTS = [
+    { equipe: "Equipe Juridique", filiale: "MCSR", prenom: "Hatem", nom: "NATTAT", poste: "Directeur Juridique Groupe", email: "hatem.nattat@rose-blanche.com", empreinte: "808d16a544272f20bbe2752caae74e47e2a69ccab53618f99d1023a90bc75c41", t0: { score: 43, cult: 0, prat: 40, prom: 60, crit: 40, secu: 40, meti: 80 }, t1: { score: 44, cult: 17, prat: 67, prom: 60, crit: 40, secu: 20, meti: 60 }, t2: { score: 70, cult: 80, prat: 100, prom: 60, crit: 80, secu: 40, meti: 60 }, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Anis", nom: "BENSLIMENE", poste: "Responsable Juridique", email: "anis.benslimen@rose-blanche.com", empreinte: "6dac4fb0818b9b4feea6f84f1d4cf697d2723f113b7a7fba1a3bebc89821744b", t0: { score: 47, cult: 80, prat: 20, prom: 0, crit: 60, secu: 40, meti: 80 }, t1: { score: 41, cult: 17, prat: 50, prom: 40, crit: 60, secu: 40, meti: 40 }, t2: null, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Sami Zied", nom: "ERNEZ", poste: "Juriste", email: "samizied.ernaz@rose-blanche.com", empreinte: "82fd8f247a3b374b06336371c603378daadd72aa4b16562a96ff41fc113671b6", t0: { score: 60, cult: 40, prat: 80, prom: 40, crit: 60, secu: 80, meti: 60 }, t1: { score: 66, cult: 33, prat: 33, prom: 80, crit: 80, secu: 100, meti: 80 }, t2: null, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Mohamed Montassar", nom: "SKANDRANI", poste: "Responsable Juridique et Contentieux Site Tunis", email: "montassar.skandarani@rose-blanche.com", empreinte: "486418bbf1510e798c978ce53ca46ffebc67c286e76e566092c3d050243f96a2", t0: { score: 47, cult: 0, prat: 40, prom: 60, crit: 60, secu: 80, meti: 40 }, t1: { score: 59, cult: 50, prat: 50, prom: 60, crit: 60, secu: 60, meti: 80 }, t2: { score: 100, cult: 100, prat: 100, prom: 100, crit: 100, secu: 100, meti: 100 }, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Najah", nom: "JAMAA", poste: "Chef de Service Juridique Groupe", email: "najah.djemaa@rose-blanche.com", empreinte: "ee0d38c76f81c5469602083cfbda027e3aab210e3a00f23858caff55e32e5406", t0: { score: 47, cult: 40, prat: 20, prom: 60, crit: 60, secu: 40, meti: 60 }, t1: { score: 66, cult: 83, prat: 67, prom: 60, crit: 60, secu: 60, meti: 60 }, t2: { score: 80, cult: 80, prat: 80, prom: 60, crit: 100, secu: 80, meti: 80 }, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Raouf", nom: "AHMED", poste: "Responsable Juridique et Contentieux Groupe", email: "raouf.ahmed@rose-blanche.com", empreinte: "fca18412c066b496a034f9cb93864b3224586d748c1516af8320dbe982590983", t0: { score: 50, cult: 60, prat: 60, prom: 60, crit: 40, secu: 40, meti: 40 }, t1: { score: 66, cult: 83, prat: 50, prom: 40, crit: 80, secu: 80, meti: 60 }, t2: { score: 87, cult: 100, prat: 100, prom: 60, crit: 80, secu: 100, meti: 80 }, t3: null },
+    { equipe: "Equipe Juridique", filiale: "IXIA", prenom: "Seif", nom: "DINARI", poste: "Juriste", email: "seif.dinari@rose-blanche.com", empreinte: "d488a26cb5db35ec02f8f33f23bc1bbbdf8b562fc15cbdd7a983a658cd149eae", t0: { score: 53, cult: 20, prat: 40, prom: 60, crit: 80, secu: 60, meti: 60 }, t1: { score: 75, cult: 50, prat: 67, prom: 100, crit: 100, secu: 60, meti: 80 }, t2: { score: 90, cult: 100, prat: 100, prom: 80, crit: 80, secu: 100, meti: 80 }, t3: null },
+    { equipe: "Equipe Juridique", filiale: "STPA", prenom: "Lassaad", nom: "KAMMOUN", poste: "Directeur Département Juridique Sfax", email: "lassaad.kammoun@stpa.diari.tn", empreinte: "6ee4b1967213d53e167634e27f17bada80432976446b293d2ec56345a7b69ed0", t0: { score: 30, cult: 0, prat: 20, prom: 40, crit: 60, secu: 20, meti: 40 }, t1: { score: 59, cult: 67, prat: 50, prom: 60, crit: 60, secu: 40, meti: 80 }, t2: null, t3: null },
+    { equipe: "Equipe Bassetti Academy", filiale: "BASSETTI", prenom: "Hajer", nom: "ZAGA", poste: "Formatrice", email: "hajer.zaga@bassetti-group.com", empreinte: "e60935e9e1eaaeff99862967d771313841f9383fd4df7740aa65599835a2123e", t0: null, t1: null, t2: null, t3: null },
+    { equipe: "Equipe Bassetti Academy", filiale: "JURIDOC", prenom: "Kais", nom: "ASSALI", poste: "Formateur IA juridique", email: "kais@juridoc.tn", empreinte: "5989827d4b85f31f68a89948a52a08721899a105b00c0db021a1b7679d7ae61f", t0: null, t1: null, t2: null, t3: null },
+    { equipe: "Equipe Bassetti Academy", filiale: "BASSETTI", prenom: "Nader", nom: "VAKIL", poste: "Suivi du parcours", email: "nader.vakil@bassetti-group.com", empreinte: "f7b886369757a8836e997047f018585409d7d0cf5d417265b7bda3d8b4fa7eec", t0: null, t1: null, t2: null, t3: null }
+  ];
+
+  // Pas de question d’identité : tout vient de PARTICIPANTS. Les retours sur la journée
+  // sont demandés à la fin, sur l’écran de l’exercice.
+  const CHAMPS = [];
+
+  // Compétences évaluées (mêmes codes qu’aux évaluations précédentes) et notion à revoir si le score est faible
+  const COMPETENCES = [
+    { code: "cult", libelle: "Culture et compréhension de l’IA", module: "Revoir les notions clés : analyse multi-source, grounding, veille réglementaire automatisée, biais algorithmique" },
+    { code: "prat", libelle: "Pratique des outils au quotidien", module: "Refaire la démonstration : transformer un texte publié au JORT en checklist, puis en registre dans Excel avec Copilot" },
+    { code: "prom", libelle: "Ingénierie du prompt", module: "Réécrire les demandes de l’atelier 3 : sources bornées, colonnes du registre, échelle de la matrice, « non précisé » si l’information manque" },
+    { code: "crit", libelle: "Esprit critique et vérification", module: "Contrôler chaque obligation dans le texte officiel : référence au JORT, version en vigueur, complétude du registre" },
+    { code: "secu", libelle: "Sécurité et conformité", module: "Revoir la gouvernance : périmètre de la licence, DPA, éthique des usages, charte et cas d’usage interdits" },
+    { code: "meti", libelle: "Application au métier", module: "Refaire la matrice de risques (probabilité × impact) et relire la grille du cas intégrateur" }
+  ];
+
+  // Scores par demi-journée du Jour 2, affichés dans le bilan et envoyés au Google Form
+  const SEANCES = [
+    { code: "S1", cle: "seance1", libelle: "Matin : analyse réglementaire et obligations" },
+    { code: "S2", cle: "seance2", libelle: "Après-midi : ateliers 3 et 4, gouvernance de l’IA" }
+  ];
+
+  // Paliers de niveau selon le score global (%)
+  const NIVEAUX = [
+    { min: 0, code: "N0", nom: "Découverte" },
+    { min: 26, code: "N1", nom: "Initié" },
+    { min: 46, code: "N2", nom: "Praticien" },
+    { min: 66, code: "N3", nom: "Autonome" },
+    { min: 86, code: "N4", nom: "Référent" }
+  ];
+
+  // Questions du Jour 2 juridique (formateur : Kaïs ASSALI). type : "unique" ou "multiple".
+  // bonnes : lettre(s) des bonnes réponses, dans l’ordre des options (A = 1re option).
+  // seance : S1 (matin) ou S2 (après-midi). notion : point du support à revoir en cas d’erreur.
+  // 18 questions (3 par compétence) pour environ 15 minutes. Les questions marquées « Quiz Kaïs » reprennent le quiz de validation du Jour 2 (options réordonnées).
+  const QUESTIONS = [
+
+    /* ---------- Culture et compréhension de l’IA ---------- */
+
+    { id: "N31", competence: "cult", seance: "S1", type: "unique", notion: "Notions clés : registre d’obligations", // Quiz Kaïs, Q3
+      question: "Qu’est-ce qu’un « registre d’obligations » ?",
+      options: ["Un document qui structure et liste les obligations réglementaires applicables à l’entreprise",
+                "Un contrat type de prestation de service",
+                "Un journal des connexions informatiques",
+                "Un registre du personnel"],
+      bonnes: "A",
+      explication: "Chaque obligation (« l’entreprise doit… ») y est identifiée, rattachée à son article, puis suivie dans le temps : c’est le livrable de l’atelier 3." },
+
+    { id: "N03", competence: "cult", seance: "S1", type: "unique", notion: "Limite de Copilot : grounding web généraliste", // Quiz Kaïs, Q2
+      question: "Quelle est une limite du « grounding web » de Copilot pour la recherche juridique ?",
+      options: ["Il est toujours payant",
+                "Il ne peut pas être utilisé en Tunisie",
+                "Il ne fonctionne que hors ligne",
+                "Il ne s’appuie pas sur une base juridique spécialisée et certifiée"],
+      bonnes: "D",
+      explication: "Copilot cherche sur le web généraliste. Pour une référence juridique, la source officielle (JORT, version consolidée) reste à vérifier." },
+
+
+    { id: "N05", competence: "cult", seance: "S2", type: "unique", notion: "Limites de l’IA : biais algorithmique",
+      question: "Comment traiter un résultat d’IA susceptible d’être orienté par un biais algorithmique ?",
+      options: ["Comme une vérité neutre, puisque l’IA n’a pas d’opinion",
+                "Comme un résultat à recouper : le biais vient des données d’entraînement et ne se voit pas dans la réponse",
+                "En reposant la question jusqu’à obtenir une autre réponse",
+                "En supprimant systématiquement le résultat"],
+      bonnes: "B",
+      explication: "Un résultat biaisé a la même forme qu’un résultat juste. Seuls le recoupement et le regard critique du juriste permettent de le repérer." },
+
+    /* ---------- Pratique des outils au quotidien ---------- */
+    { id: "N06", competence: "prat", seance: "S1", type: "unique", notion: "Recherche classique vs recherche assistée par IA", // Quiz Kaïs, Q6
+      question: "Quel est l’un des principaux avantages de la recherche assistée par IA par rapport à la recherche classique sur les portails officiels ?",
+      options: ["Elle supprime totalement le besoin de vérification humaine",
+                "Elle remplace le Journal Officiel",
+                "Elle est toujours gratuite",
+                "Elle permet de croiser automatiquement plusieurs sources et de gagner du temps"],
+      bonnes: "D",
+      explication: "Requête en langage naturel, croisement de sources, synthèse structurée : le gain est réel. La vérification humaine, elle, reste nécessaire quel que soit l’outil." },
+
+    { id: "N07", competence: "prat", seance: "S1", type: "unique", notion: "Sources réglementaires tunisiennes dispersées", // Quiz Kaïs, Q1
+      question: "Quelles sources réglementaires tunisiennes dispersées ont été évoquées en formation ?",
+      options: ["Uniquement les réseaux sociaux",
+                "Les forums juridiques internationaux",
+                "Le JORT, le site de la BCT et les instances nationales (INNORPI, INPDP, ANPE…)",
+                "Les moteurs de recherche généralistes uniquement"],
+      bonnes: "C",
+      explication: "Ce sont les sources de référence d’une direction juridique tunisienne. Leur dispersion explique le temps passé en recherche classique." },
+
+
+    { id: "N09", competence: "prat", seance: "S1", type: "unique", notion: "Démonstration : du règlement à la checklist opérationnelle",
+      question: "Vous voulez transformer un règlement publié au JORT en checklist opérationnelle avec Copilot. Quelle démarche suivre ?",
+      options: ["Demander « résume ce règlement » et diffuser le résumé",
+                "Joindre le texte, demander les obligations article par article sous forme de checklist (obligation, service concerné, échéance), puis vérifier chaque ligne dans le texte",
+                "Demander à Copilot de retrouver le texte de mémoire",
+                "Recopier le règlement à la main dans Excel"],
+      bonnes: "B",
+      explication: "Texte joint, découpage article par article, format imposé, puis contrôle ligne à ligne : c’est la méthode de la démonstration guidée." },
+
+
+    /* ---------- Ingénierie du prompt ---------- */
+    { id: "N11", competence: "prom", seance: "S1", type: "unique", notion: "Prompting : extraire les obligations d’un texte",
+      question: "Quelle demande produira le registre d’obligations le plus exploitable ?",
+      options: ["« Quelles sont les obligations ? »",
+                "« Fais-moi un tableau »",
+                "« Résume le texte pour la direction »",
+                "« Tu es juriste conformité. Sur la seule base de l’extrait joint, liste chaque obligation dans un tableau : obligation, article, service concerné, échéance, sanction. Si une information manque, écris “non précisé”. »"],
+      bonnes: "D",
+      explication: "Rôle, source bornée, colonnes définies et garde-fou : la demande produit un registre directement exploitable et vérifiable." },
+
+    { id: "N12", competence: "prom", seance: "S2", type: "unique", notion: "Prompting : construire la matrice de risques",
+      question: "Vous demandez à Copilot de construire la matrice de risques. Qu’est-ce qui doit figurer en priorité dans la demande ?",
+      options: ["La définition de l’échelle de probabilité et d’impact (par exemple de 1 à 3) et la règle de priorisation",
+                "Une formule de politesse",
+                "Le nombre de couleurs du tableau",
+                "Le nom de l’éditeur de Copilot"],
+      bonnes: "A",
+      explication: "Sans échelle définie, chaque notation est arbitraire. L’échelle rend la matrice cohérente et discutable en comité de direction." },
+
+
+    { id: "N14", competence: "prom", seance: "S1", type: "unique", notion: "Prompting : itérer pour compléter le registre",
+      question: "Le registre proposé par Copilot s’arrête à l’article 9, alors que l’extrait en compte 14. Quelle est la meilleure réaction ?",
+      options: ["Compléter seul les articles manquants sans le signaler",
+                "Ouvrir une nouvelle conversation et tout recommencer",
+                "Demander, dans la même conversation, de traiter les articles 10 à 14 et de lister les articles qui ne contiennent aucune obligation",
+                "Considérer que les articles 10 à 14 ne contiennent pas d’obligation"],
+      bonnes: "C",
+      explication: "Une consigne ciblée dans la même conversation complète le travail ; demander la liste des articles sans obligation rend la complétude contrôlable." },
+
+
+    /* ---------- Esprit critique et vérification ---------- */
+    { id: "N16", competence: "crit", seance: "S2", type: "unique", notion: "Gouvernance : human-in-the-loop", // Quiz Kaïs, Q8
+      question: "Que désigne le principe du « human-in-the-loop » appliqué à la gouvernance de l’IA ?",
+      options: ["L’automatisation complète des décisions juridiques",
+                "Un processus informatique de sauvegarde des données",
+                "Un format de fichier Word spécifique",
+                "La revue et la validation humaine systématique des résultats de l’IA avant diffusion ou usage"],
+      bonnes: "D",
+      explication: "C’est le principe central de la gouvernance : aucune production de l’IA n’est diffusée ou utilisée sans validation humaine." },
+
+
+    { id: "N18", competence: "crit", seance: "S2", type: "unique", notion: "Hallucination : référence introuvable au JORT",
+      question: "Dans le registre, Copilot rattache une obligation à un décret dont vous ne trouvez aucune trace au JORT. Que faites-vous ?",
+      options: ["Retirer ou signaler la ligne tant que la référence n’a pas été retrouvée dans la source officielle",
+                "La garder : Copilot cite un numéro précis",
+                "Demander à Copilot de confirmer sa référence",
+                "Remplacer la référence par un décret proche"],
+      bonnes: "A",
+      explication: "Dans un contexte de conformité, une référence inventée a un coût élevé. Une précision apparente ne prouve rien : seule la source officielle fait foi." },
+
+    { id: "N19", competence: "crit", seance: "S1", type: "unique", notion: "Vérifier la version en vigueur d’un texte",
+      question: "Copilot synthétise un arrêté à partir d’une page web datant de 2019. Quel est le risque principal ?",
+      options: ["Aucun : un texte publié reste valable",
+                "Que la page soit rédigée en anglais",
+                "Que le texte ait été modifié ou abrogé depuis : il faut vérifier la version en vigueur",
+                "Que la synthèse soit trop courte"],
+      bonnes: "C",
+      explication: "Le grounding web peut s’appuyer sur une page ancienne. La date et la version consolidée se vérifient toujours avant d’intégrer l’obligation au registre." },
+
+
+    /* ---------- Sécurité et conformité ---------- */
+    { id: "N21", competence: "secu", seance: "S2", type: "unique", notion: "Confidentialité : périmètre selon la licence", // Quiz Kaïs, Q7
+      question: "Que désigne la « confidentialité des données » dans le contexte de Microsoft 365 Copilot ?",
+      options: ["Un enjeu à ignorer, car Copilot est un outil interne",
+                "Une garantie automatique et universelle, quel que soit l’éditeur",
+                "La nécessité de connaître le périmètre exact de protection des données selon la licence déployée",
+                "Un sujet uniquement technique, sans implication juridique"],
+      bonnes: "C",
+      explication: "La protection dépend de la licence et du contrat. Le juriste doit connaître ce périmètre avant de traiter des données sensibles." },
+
+    { id: "N22", competence: "secu", seance: "S2", type: "unique", notion: "DPA (Data Processing Agreement)",
+      question: "Qu’est-ce qu’un DPA (Data Processing Agreement), à connaître avant tout déploiement d’une solution d’IA ?",
+      options: ["Le contrat qui encadre le traitement des données personnelles par l’éditeur de la solution d’IA",
+                "Un module complémentaire de Copilot",
+                "Une autorité nationale de contrôle",
+                "Un format d’export des données"],
+      bonnes: "A",
+      explication: "Le DPA fixe ce que l’éditeur peut faire des données personnelles. C’est une pièce que la direction juridique doit lire avant tout déploiement." },
+
+
+    { id: "N24", competence: "secu", seance: "S2", type: "unique", notion: "Charte d’usage de l’IA : objectif", // Quiz Kaïs, Q10
+      question: "Quel est l’objectif d’une charte d’usage de l’IA pour une direction juridique ?",
+      options: ["Interdire totalement l’usage de l’IA",
+                "Remplacer le règlement intérieur de l’entreprise",
+                "Formaliser les bonnes pratiques, les cas d’usage interdits et le circuit de validation",
+                "Servir uniquement de support marketing"],
+      bonnes: "C",
+      explication: "La charte rend les usages durables et homogènes : ce qui est encouragé, ce qui est interdit, et qui valide quoi." },
+
+
+    /* ---------- Application au métier ---------- */
+    { id: "N26", competence: "meti", seance: "S2", type: "unique", notion: "Matrice de risques : les deux axes", // Quiz Kaïs, Q5
+      question: "Dans une matrice de risques juridiques, quels sont les deux axes généralement utilisés ?",
+      options: ["Coût et durée",
+                "Probabilité et impact",
+                "Date et lieu",
+                "Nombre de pages et complexité"],
+      bonnes: "B",
+      explication: "La probabilité de manquement et l’impact (sanction, image, activité) permettent de prioriser les actions de mise en conformité." },
+
+    { id: "N27", competence: "meti", seance: "S2", type: "unique", notion: "Atelier 3 : repère JURIDOC pour fiabiliser le registre", // Quiz Kaïs, Q4
+      question: "Dans l’atelier 3, quel repère JURIDOC a été mentionné pour fiabiliser le registre d’obligations construit avec Copilot ?",
+      options: ["Un générateur d’images juridiques",
+                "Le Q&A Juridique et le Résumé de texte, qui citent systématiquement l’article exact du Code applicable",
+                "Une messagerie instantanée interne",
+                "Un module de paie automatisée"],
+      bonnes: "B",
+      explication: "La citation systématique de l’article exact permet de contrôler chaque ligne du registre produit avec Copilot." },
+
+
+    { id: "N29", competence: "meti", seance: "S2", type: "unique", notion: "Cas intégrateur : grille d’évaluation", // Quiz Kaïs, Q12
+      question: "Dans la grille d’évaluation du cas intégrateur, quels éléments sont pris en compte ?",
+      options: ["La pertinence de l’usage de Copilot, l’esprit critique et la qualité de l’argumentation juridique",
+                "Uniquement la vitesse d’exécution",
+                "Le nombre de mots utilisés",
+                "La présentation graphique uniquement"],
+      bonnes: "A",
+      explication: "La grille évalue l’usage pertinent de l’outil, la vérification des résultats, l’argumentation juridique et le respect de la charte." }
+  ];
+
+  // Exercice de rédaction (hors score global) : grille d’auto-évaluation des six critères
+  const CRITERES = [
+    { t: "Rôle", d: "J’ai précisé le rôle ou la posture que l’assistant doit adopter." },
+    { t: "Tâche", d: "J’ai formulé une action précise (extraire, structurer, prioriser), et non une intention vague." },
+    { t: "Contexte", d: "J’ai indiqué la source à utiliser (l’extrait réglementaire) et à qui le résultat est destiné." },
+    { t: "Contraintes et format", d: "J’ai décrit les colonnes du registre et l’échelle de la matrice (probabilité, impact)." },
+    { t: "Exemple ou étapes", d: "J’ai donné un exemple de ligne attendue, ou demandé de procéder article par article." },
+    { t: "Garde-fou", d: "J’ai prévu le cas où l’information manque, et demandé les points à faire valider par un juriste." }
+  ];
+
+  // Mise en situation (le mot-clé est cherché dans le nom de l’équipe ; la dernière sert par défaut)
+  const EXERCICES = [
+    { equipe: "",
+      brief: "Un nouveau règlement sectoriel (HSE) publié au JORT impose de nouvelles obligations au Groupe INDUSTRA. Le comité de direction veut, pour la semaine prochaine, un registre des obligations priorisé selon le risque.",
+      modele: "Tu es juriste conformité dans un groupe industriel tunisien. Sur la seule base de l’extrait réglementaire joint, construis un registre d’obligations dans un tableau : obligation, article, service concerné, échéance, sanction prévue. Procède article par article. Note ensuite chaque obligation de 1 à 3 en probabilité de manquement et en impact, puis classe-les par priorité (probabilité × impact). Si une échéance ou une sanction n’est pas précisée, écris « non précisé ». Signale les obligations dont l’interprétation doit être validée par un juriste. Le tableau est destiné au comité de direction : pas de commentaire général." }
+  ];
+
+  /* =====================================================================
+     2. FONCTIONNEMENT – rien à modifier en dessous
+     ===================================================================== */
+
+  const LETTRES = "ABCDEF";
+  const app = document.getElementById("app");
+  const introEl = document.getElementById("intro");
+  let formulaire = null;
+  let utilisateur = null;
+  const CLE_SESSION = "t4j.session";
+  const cleIdentite = id => "t4j.identite." + id;
+  const cleReprise = id => "t4j.reprise." + id;
+  let exo = {};
+  let chronoTimer = null;
+  let identite = {};
+  let ordre = [];
+  let reponses = {};
+  let idx = 0;
+  let debut = 0;
+  let enCours = false;
+  let envoiEnCours = false;
+
+  // Identité envoyée au Google Form, tirée de la liste des participants
+  const CHAMPS_IDENTITE = ["nom", "prenom", "email", "direction", "poste"];
+  // Every keyword the T4 Google Form must contain (created by T4_Juridique.gs)
+  const CHAMPS_RESULTATS = ["identifiant", "score", "niveau", "cult", "prat", "prom", "crit", "secu", "meti",
+    "seance1", "seance2", "ref_test", "ref_score", "progression", "progression_t0", "historique", "competences",
+    "progres", "a_consolider", "notions_a_revoir", "prompt_texte", "prompt_auto", "retenu", "flou", "detail", "duree"];
+  function participant(email) {
+    const m = String(email || "").trim().toLowerCase();
+    return PARTICIPANTS.find(p => p.email.toLowerCase() === m) || null;
+  }
+  function nomComplet(p) { return p.prenom + " " + p.nom; }
+  function identiteDe(p) {
+    const avecFiliale = formulaire && formulaire.map[normaliser("filiale")];
+    const v = {
+      nom: p.nom, prenom: p.prenom, email: p.email.toLowerCase(), poste: p.poste,
+      direction: avecFiliale ? p.equipe : p.equipe + " (" + p.filiale + ")"
+    };
+    if (avecFiliale) v.filiale = p.filiale;
+    return v;
+  }
+  // Identity built from the editable profile lists (equipe, filiale, nom_prenom, poste, email)
+  function identiteDepuisProfil(v) {
+    const avecFiliale = formulaire && formulaire.map[normaliser("filiale")];
+    const pers = PARTICIPANTS.find(p => nomComplet(p) === v.nom_prenom);
+    const morceaux = String(v.nom_prenom || "").trim().split(/\s+/);
+    const r = {
+      prenom: pers ? pers.prenom : morceaux[0] || "",
+      nom: pers ? pers.nom : morceaux.slice(1).join(" "),
+      email: String(v.email || "").toLowerCase(), poste: v.poste,
+      direction: avecFiliale ? v.equipe : v.equipe + " (" + v.filiale + ")",
+      profil: v
+    };
+    if (avecFiliale) r.filiale = v.filiale;
+    return r;
+  }
+
+  function el(tag, cls, txt) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function vider() {
+    if (chronoTimer) { clearInterval(chronoTimer); chronoTimer = null; }
+    app.innerHTML = "";
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Reprise d'un test interrompu ---------- */
+  function sauvegarderProgression() {
+    if (!utilisateur || !enCours) return;
+    try {
+      localStorage.setItem(cleReprise(utilisateur), JSON.stringify({
+        v: 1, ordre: ordre.map(q => q.id), reponses: reponses, idx: idx, debut: debut, exo: exo, quand: Date.now()
+      }));
+    } catch (e) { /* stockage indisponible */ }
+  }
+  function effacerProgression() {
+    try { localStorage.removeItem(cleReprise(utilisateur)); } catch (e) { /* stockage indisponible */ }
+  }
+  function lireProgression() {
+    try {
+      const d = JSON.parse(localStorage.getItem(cleReprise(utilisateur)) || "null");
+      if (!d || d.v !== 1 || !Array.isArray(d.ordre) || !d.ordre.length) return null;
+      if (Date.now() - (d.quand || 0) > 7 * 24 * 3600 * 1000) return null;
+      if (!d.ordre.every(id => QUESTIONS.some(q => q.id === id))) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function construire(ids) {
+    return ids.map(id => {
+      const q = QUESTIONS.find(x => x.id === id);
+      return {
+        id: q.id,
+        type: q.type === "multiple" ? "multiple" : "unique",
+        question: q.question,
+        options: q.options.slice(0, LETTRES.length).map((t, i) => ({ lettre: LETTRES[i], texte: t }))
+      };
+    });
+  }
+  function reprendre(d) {
+    ordre = construire(d.ordre);
+    reponses = (d.reponses && typeof d.reponses === "object") ? d.reponses : {};
+    idx = Math.min(Math.max(0, d.idx | 0), ordre.length);
+    debut = d.debut || Date.now();
+    exo = (d.exo && typeof d.exo === "object") ? d.exo : {};
+    enCours = true;
+    if (idx === ordre.length) ecranExercice(); else ecranQuestion();
+  }
+  function normaliser(s) {
+    return String(s == null ? "" : s).trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+  function melanger(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function afficherIntro(visible) { introEl.hidden = !(visible && CONFIG.intro); }
+
+  function message(titre, texte) {
+    vider();
+    const p = el("div", "panel");
+    p.appendChild(el("h2", null, titre));
+    if (texte) p.appendChild(el("p", "muted", texte));
+    app.appendChild(p);
+  }
+
+  /** Transforme le lien prérempli en adresse d’envoi + correspondance mot-clé -> entry.XXX */
+  function lireFormulaire(lien) {
+    try {
+      const u = new URL(lien);
+      if (u.hostname !== "docs.google.com" || !/\/viewform$/.test(u.pathname)) return null;
+      const map = {};
+      u.searchParams.forEach((v, k) => { if (/^entry\.\d+$/.test(k)) map[normaliser(v)] = k; });
+      if (!Object.keys(map).length) return null;
+      return { action: u.origin + u.pathname.replace(/\/viewform$/, "/formResponse"), map: map };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ---------- Démarrage ---------- */
+  function initialiser() {
+    document.title = CONFIG.titre;
+    document.getElementById("titre").textContent = CONFIG.titre;
+    introEl.textContent = CONFIG.intro;
+    formulaire = lireFormulaire(CONFIG.lienPrerempli);
+    if (!formulaire) {
+      message("Configuration incomplète", "Exécutez creerFormulaireT4() dans T4_Juridique.gs, puis collez le lien prérempli affiché dans CONFIG.lienPrerempli, en haut du script de index.html.");
+      return;
+    }
+    const absents = CHAMPS_IDENTITE.concat(CHAMPS_RESULTATS, CHAMPS.map(c => c.id)).filter(id => !formulaire.map[normaliser(id)]);
+    if (absents.length) {
+      message("Configuration incomplète",
+        "Ces informations n’ont pas de question correspondante dans le Google Form : " + absents.join(", ") +
+        ". Ajoutez une question par information dans le formulaire, régénérez le lien prérempli en y saisissant exactement ces mots-clés comme valeurs, puis recollez-le dans CONFIG.lienPrerempli. Sans cela, les réponses ne seraient pas enregistrées.");
+      return;
+    }
+    if (!PARTICIPANTS.length || !/^[a-f0-9]{64}$/.test(String(COMPTE_COMMUN.empreinte))) {
+      message("Configuration incomplète", "Renseignez PARTICIPANTS et l’empreinte de COMPTE_COMMUN (produite par generateur_empreintes.html).");
+      return;
+    }
+    document.getElementById("deconnexion").addEventListener("click", deconnecter);
+    let enregistre = null;
+    try { enregistre = sessionStorage.getItem(CLE_SESSION); } catch (e) { /* stockage indisponible */ }
+    if (enregistre && participant(enregistre)) {
+      ouvrirSession(enregistre);
+    } else {
+      ecranConnexion();
+    }
+  }
+
+  /* ---------- Connexion ---------- */
+  function empreinte(identifiant, motDePasse) {
+    const octets = new TextEncoder().encode("t0|" + identifiant + "|" + motDePasse);
+    return crypto.subtle.digest("SHA-256", octets).then(h =>
+      Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, "0")).join(""));
+  }
+
+  function ecranConnexion() {
+    vider();
+    afficherIntro(true);
+    afficherSession();
+    const form = el("form", "panel");
+    form.noValidate = true;
+    form.appendChild(el("h2", null, "Connexion"));
+
+    // Adresse e-mail : menu déroulant, groupé par équipe
+    const fId = el("div", "field");
+    const lbId = el("label", "lbl", "Adresse e-mail");
+    lbId.htmlFor = "login_id";
+    fId.appendChild(lbId);
+    fId.appendChild(el("p", "help", "Choisissez votre adresse dans la liste."));
+    const sel = el("select");
+    sel.id = "login_id";
+    const vide = el("option", null, "Choisir…");
+    vide.value = "";
+    sel.appendChild(vide);
+    const equipes = [];
+    PARTICIPANTS.forEach(p => { if (!equipes.includes(p.equipe)) equipes.push(p.equipe); });
+    equipes.forEach(eq => {
+      const g = el("optgroup");
+      g.label = eq;
+      PARTICIPANTS.filter(p => p.equipe === eq).forEach(p => {
+        const op = el("option", null, p.email.toLowerCase());
+        op.value = p.email.toLowerCase();
+        g.appendChild(op);
+      });
+      sel.appendChild(g);
+    });
+    fId.appendChild(sel);
+    form.appendChild(fId);
+
+    const fMdp = el("div", "field");
+    const lbMdp = el("label", "lbl", "Mot de passe");
+    lbMdp.htmlFor = "login_mdp";
+    const mdpInput = el("input");
+    mdpInput.type = "password";
+    mdpInput.id = "login_mdp";
+    mdpInput.autocomplete = "current-password";
+    fMdp.appendChild(lbMdp);
+    fMdp.appendChild(mdpInput);
+    form.appendChild(fMdp);
+    const err = el("p", "err-msg");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    form.appendChild(err);
+
+    const a = el("div", "actions end");
+    const b = el("button", "btn", "Se connecter");
+    b.type = "submit";
+    a.appendChild(b);
+    form.appendChild(a);
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const id = form.querySelector("#login_id").value.trim().toLowerCase();
+      const mdp = form.querySelector("#login_mdp").value;
+      if (!id || !mdp) {
+        err.textContent = "Choisissez votre adresse e-mail et saisissez le mot de passe.";
+        err.hidden = false;
+        return;
+      }
+      b.disabled = true;
+      const p = participant(id);
+      const perso = p && /^[a-f0-9]{64}$/.test(String(p.empreinte || ""));
+      // Personal hash uses "prenom nom" in lowercase as identifier; the shared password stays accepted as a fallback
+      Promise.all([
+        perso ? empreinte(nomComplet(p).toLowerCase(), mdp) : Promise.resolve(""),
+        COMPTE_COMMUN.accepte ? empreinte(COMPTE_COMMUN.identifiant, mdp) : Promise.resolve("")
+      ]).then(([hPerso, hCommun]) => {
+        const valide = (perso && hPerso === p.empreinte) || (COMPTE_COMMUN.accepte && hCommun === COMPTE_COMMUN.empreinte);
+        if (!p || !valide) {
+          b.disabled = false;
+          err.textContent = "Mot de passe incorrect.";
+          err.hidden = false;
+          form.querySelector("#login_mdp").value = "";
+          form.querySelector("#login_mdp").focus();
+          return;
+        }
+        try { sessionStorage.setItem(CLE_SESSION, id); } catch (e2) { /* stockage indisponible */ }
+        ouvrirSession(id);
+      }).catch(() => {
+        b.disabled = false;
+        err.textContent = "La connexion n’a pas pu être vérifiée. Ouvrez le test depuis son lien https, puis réessayez.";
+        err.hidden = false;
+      });
+    });
+    app.appendChild(form);
+    form.querySelector("#login_id").focus();
+  }
+
+  function afficherSession() {
+    const bar = document.getElementById("session");
+    bar.hidden = !utilisateur;
+    const p = participant(utilisateur);
+    document.getElementById("session-nom").textContent = utilisateur ? "Connecté en tant que " + (p ? nomComplet(p) : utilisateur) : "";
+  }
+
+  function deconnecter() {
+    if (enCours && !window.confirm("Votre évaluation en cours sera mise en pause. Vous pourrez le reprendre à la prochaine connexion, sur ce même navigateur. Continuer ?")) return;
+    if (enCours) sauvegarderProgression();
+    try { sessionStorage.removeItem(CLE_SESSION); } catch (e) { /* stockage indisponible */ }
+    utilisateur = null;
+    identite = {};
+    reponses = {};
+    enCours = false;
+    ecranConnexion();
+  }
+
+  function ouvrirSession(id) {
+    utilisateur = id;
+    identite = {};
+    try {
+      const sauve = JSON.parse(localStorage.getItem(cleIdentite(id)) || "null");
+      if (sauve && typeof sauve === "object") identite = sauve;
+    } catch (e) { /* stockage indisponible */ }
+    const p = participant(id);
+    // Values the candidate already edited take priority over the participant list
+    if (p) identite = Object.assign(identiteDe(p), identite);
+    afficherSession();
+    const d = lireProgression();
+    if (d) { ecranReprise(d); return; }
+    ecranIdentite();
+  }
+
+  /* ---------- Écran de reprise ---------- */
+  function ecranReprise(d) {
+    vider();
+    afficherIntro(false);
+    const p = el("div", "panel");
+    p.appendChild(el("h2", null, "Vous avez une évaluation en cours"));
+    const n = QUESTIONS.length;
+    const fait = Object.keys(d.reponses || {}).length;
+    const box = el("div", "resume");
+    box.appendChild(el("p", null,
+      ((d.idx | 0) >= n ? "Votre évaluation s’est interrompue à l’exercice de rédaction (" :
+      "Votre évaluation s’est interrompue à la question " + Math.min((d.idx | 0) + 1, n) + " sur " + n + " (") + "" + fait + " réponse" + (fait > 1 ? "s" : "") + " enregistrée" + (fait > 1 ? "s" : "") + ")."));
+    const a = el("div", "actions");
+    const bRe = el("button", "btn", "Reprendre où je me suis arrêté");
+    bRe.type = "button";
+    bRe.addEventListener("click", () => reprendre(d));
+    const bNew = el("button", "btn ghost", "Recommencer depuis le début");
+    bNew.type = "button";
+    bNew.addEventListener("click", () => {
+      if (!window.confirm("Vos réponses enregistrées seront effacées. Continuer ?")) return;
+      effacerProgression();
+      ecranIdentite();
+    });
+    a.appendChild(bRe);
+    a.appendChild(bNew);
+    box.appendChild(a);
+    p.appendChild(box);
+    app.appendChild(p);
+  }
+
+  /* ---------- Écran 1 : informations du candidat ---------- */
+  function ecranIdentite() {
+    vider();
+    afficherIntro(true);
+    const form = el("form", "panel");
+    form.noValidate = true;
+    form.appendChild(el("h2", null, "Vos informations"));
+
+    const moi = participant(utilisateur);
+    if (moi) {
+      form.appendChild(el("p", "help", "Ces informations viennent de la liste des participants. Vérifiez-les et modifiez-les si besoin."));
+      const profil = identite.profil || {};
+      [
+        { id: "equipe", libelle: "Équipe", val: p => p.equipe },
+        { id: "filiale", libelle: "Filiale", val: p => p.filiale },
+        { id: "nom_prenom", libelle: "Nom et prénom", val: p => nomComplet(p) },
+        { id: "poste", libelle: "Poste", val: p => p.poste },
+        { id: "email", libelle: "Adresse e-mail", val: p => p.email.toLowerCase() }
+      ].forEach(c => {
+        const f = el("div", "field");
+        const lb = el("label", "lbl", c.libelle);
+        lb.htmlFor = "profil_" + c.id;
+        f.appendChild(lb);
+        const s = el("select");
+        s.id = "profil_" + c.id;
+        s.name = c.id;
+        s.dataset.profil = c.id;
+        const vals = [];
+        PARTICIPANTS.forEach(p => { const v = c.val(p); if (!vals.includes(v)) vals.push(v); });
+        vals.forEach(v => { const op = el("option", null, v); op.value = v; s.appendChild(op); });
+        s.value = vals.includes(profil[c.id]) ? profil[c.id] : c.val(moi);
+        f.appendChild(s);
+        form.appendChild(f);
+      });
+      const pasMoi = el("p", "help");
+      pasMoi.appendChild(document.createTextNode("Ce n’est pas vous ? "));
+      const lien = el("button", "linkbtn", "Se déconnecter");
+      lien.type = "button";
+      lien.addEventListener("click", deconnecter);
+      pasMoi.appendChild(lien);
+      form.appendChild(pasMoi);
+      if (CHAMPS.length) form.appendChild(el("h3", null, "Quelques questions"));
+    }
+
+    CHAMPS.forEach(c => {
+      const f = el("div", "field");
+      f.dataset.id = c.id;
+      const id = "champ_" + c.id;
+      const lb = el("label", "lbl", c.libelle);
+      lb.htmlFor = id;
+      if (c.obligatoire) {
+        const s = el("span", "req", " *");
+        s.setAttribute("aria-hidden", "true");
+        lb.appendChild(s);
+      }
+      f.appendChild(lb);
+      if (c.aide) f.appendChild(el("p", "help", c.aide));
+
+      let input;
+      if (c.type === "liste") {
+        input = el("select");
+        const vide = el("option", null, "Choisir…");
+        vide.value = "";
+        input.appendChild(vide);
+        (c.options || []).forEach(o => { const op = el("option", null, o); op.value = o; input.appendChild(op); });
+      } else if (c.type === "texte_long") {
+        input = el("textarea");
+      } else {
+        input = el("input");
+        input.type = c.type === "email" ? "email" : c.type === "nombre" ? "number" : "text";
+        if (c.type === "email") input.autocomplete = "email";
+      }
+      input.id = id;
+      input.name = c.id;
+      if (c.obligatoire) input.setAttribute("aria-required", "true");
+      input.value = identite[c.id] || "";
+      f.appendChild(input);
+      form.appendChild(f);
+    });
+
+    const a = el("div", "actions end");
+    const b = el("button", "btn", "Commencer l’évaluation");
+    b.type = "submit";
+    a.appendChild(b);
+    form.appendChild(a);
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (validerIdentite(form)) demarrer();
+    });
+    app.appendChild(form);
+  }
+
+  function validerIdentite(form) {
+    let premier = null;
+    const valeurs = {};
+    CHAMPS.forEach(c => {
+      const f = form.querySelector('.field[data-id="' + c.id + '"]');
+      const input = f.querySelector("input,select,textarea");
+      const ancien = f.querySelector(".err-msg");
+      if (ancien) ancien.remove();
+      f.classList.remove("invalid");
+      input.removeAttribute("aria-invalid");
+
+      const v = input.value.trim().slice(0, 500);
+      let erreur = "";
+      if (c.obligatoire && !v) erreur = "Ce champ est obligatoire.";
+      else if (c.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) erreur = "Saisissez une adresse mail valide, par exemple prenom.nom@entreprise.com.";
+      if (erreur) {
+        f.classList.add("invalid");
+        input.setAttribute("aria-invalid", "true");
+        const m = el("p", "err-msg", erreur);
+        m.id = input.id + "_err";
+        input.setAttribute("aria-describedby", m.id);
+        f.appendChild(m);
+        if (!premier) premier = input;
+      }
+      valeurs[c.id] = c.type === "email" ? v.toLowerCase() : v;
+    });
+    if (premier) { premier.focus(); return false; }
+    const moi = participant(utilisateur);
+    const selects = form.querySelectorAll("select[data-profil]");
+    let ident = moi ? identiteDe(moi) : {};
+    if (moi && selects.length) {
+      const profil = {};
+      selects.forEach(s => { profil[s.dataset.profil] = s.value; });
+      ident = identiteDepuisProfil(profil);
+    }
+    identite = Object.assign(valeurs, ident);
+    try { localStorage.setItem(cleIdentite(utilisateur), JSON.stringify(valeurs)); } catch (e) { /* stockage indisponible */ }
+    return true;
+  }
+
+  function demarrer() {
+    const base = QUESTIONS.map(q => ({
+      id: q.id,
+      type: q.type === "multiple" ? "multiple" : "unique",
+      question: q.question,
+      options: q.options.slice(0, LETTRES.length).map((t, i) => ({ lettre: LETTRES[i], texte: t }))
+    }));
+    ordre = (CONFIG.melangerQuestions ? melanger(base) : base).map(q => {
+      if (CONFIG.melangerOptions) q.options = melanger(q.options);
+      return q;
+    });
+    reponses = {};
+    exo = {};
+    idx = 0;
+    debut = Date.now();
+    enCours = true;
+    effacerProgression();
+    sauvegarderProgression();
+    ecranQuestion();
+  }
+
+  /* ---------- Écran 2 : les questions ---------- */
+  function ecranQuestion() {
+    vider();
+    afficherIntro(false);
+    const q = ordre[idx];
+    const n = ordre.length;
+    const p = el("div", "panel");
+
+    const pr = el("div", "progress");
+    const cnt = el("div", "count");
+    cnt.appendChild(el("span", null, "Question " + (idx + 1) + " sur " + n));
+    const chrono = el("span", "chrono", "");
+    cnt.appendChild(chrono);
+    pr.appendChild(cnt);
+    function majChrono() {
+      const s = Math.max(0, Math.floor((Date.now() - debut) / 1000));
+      chrono.textContent = Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s";
+    }
+    majChrono();
+    chronoTimer = setInterval(majChrono, 1000);
+    const bar = el("div", "bar");
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", String(n));
+    bar.setAttribute("aria-valuenow", String(idx + 1));
+    const fill = el("i");
+    fill.style.width = (idx / n * 100) + "%";
+    bar.appendChild(fill);
+    pr.appendChild(bar);
+    p.appendChild(pr);
+
+    const fs = el("fieldset");
+    fs.appendChild(el("legend", null, q.question));
+    if (q.type === "multiple") fs.appendChild(el("p", "multi", "Plusieurs réponses possibles."));
+    const opts = el("div", "opts");
+    const type = q.type === "multiple" ? "checkbox" : "radio";
+    const liste = q.options.map(o => ({ valeur: o.lettre, texte: o.texte, idk: false }));
+    if (CONFIG.jeNeSaisPas) liste.push({ valeur: "?", texte: "Je ne sais pas", idk: true });
+
+    const labels = [];
+    liste.forEach(o => {
+      const lb = el("label", "opt" + (o.idk ? " idk" : ""));
+      const inp = el("input");
+      inp.type = type;
+      inp.name = "q";
+      inp.value = o.valeur;
+      lb.appendChild(inp);
+      lb.appendChild(el("span", null, o.texte));
+      const touche = o.idk ? "0" : String(labels.length + 1);
+      const k = el("span", "key", touche);
+      k.setAttribute("aria-hidden", "true");
+      lb.appendChild(k);
+      opts.appendChild(lb);
+      labels.push({ lb, inp, touche });
+    });
+    fs.appendChild(opts);
+    p.appendChild(fs);
+
+    const a = el("div", "actions");
+    const prec = el("button", "btn ghost", "Précédent");
+    prec.type = "button";
+    prec.disabled = idx === 0;
+    prec.addEventListener("click", () => { idx--; ecranQuestion(); });
+    const dernier = idx === n - 1;
+    const suiv = el("button", "btn", dernier ? "Passer à l’exercice" : "Question suivante");
+    suiv.type = "button";
+    a.appendChild(prec);
+    a.appendChild(suiv);
+    p.appendChild(a);
+    const err = el("p", "send-err");
+    err.hidden = true;
+    p.appendChild(err);
+
+    function synchroniser() {
+      const sel = reponses[q.id] || [];
+      labels.forEach(({ lb, inp }) => {
+        inp.checked = sel.indexOf(inp.value) !== -1;
+        lb.classList.toggle("on", inp.checked);
+      });
+      suiv.disabled = sel.length === 0;
+    }
+    labels.forEach(({ inp }) => {
+      inp.addEventListener("change", () => {
+        let sel = reponses[q.id] || [];
+        if (type === "radio" || inp.value === "?") {
+          sel = inp.checked ? [inp.value] : [];
+        } else {
+          sel = sel.filter(v => v !== "?");
+          if (inp.checked) { if (sel.indexOf(inp.value) === -1) sel.push(inp.value); }
+          else sel = sel.filter(v => v !== inp.value);
+        }
+        reponses[q.id] = sel;
+        sauvegarderProgression();
+        synchroniser();
+      });
+    });
+    synchroniser();
+
+    suiv.addEventListener("click", () => {
+      if (!dernier) { idx++; sauvegarderProgression(); ecranQuestion(); return; }
+      ecranExercice();
+    });
+
+    p.appendChild(el("p", "hint",
+      "Raccourcis : touches " + (CONFIG.jeNeSaisPas ? "1 à " + (labels.length - 1) + " ou 0" : "1 à " + labels.length) +
+      " pour répondre, Entrée pour continuer, flèche gauche pour revenir."));
+
+    function clavier(e) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" && t.type === "text" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      if (e.key === "Enter") {
+        if (!suiv.disabled) { e.preventDefault(); suiv.click(); }
+        return;
+      }
+      if (e.key === "ArrowLeft" && !prec.disabled) { e.preventDefault(); prec.click(); return; }
+      const cible = labels.filter(l => l.touche === e.key)[0];
+      if (cible) {
+        e.preventDefault();
+        if (type === "radio") { cible.inp.checked = true; }
+        else { cible.inp.checked = !cible.inp.checked; }
+        cible.inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    document.addEventListener("keydown", clavier);
+    const stop = new MutationObserver(() => {
+      if (!document.body.contains(p)) { document.removeEventListener("keydown", clavier); stop.disconnect(); }
+    });
+    stop.observe(app, { childList: true });
+
+    app.appendChild(p);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = ((idx + 1) / n * 100) + "%"; }));
+  }
+
+  /* ---------- Correction ---------- */
+  function corriger() {
+    const parComp = {};
+    let obtenu = 0;
+    let total = 0;
+    const detail = [];
+    const correction = [];
+    const notions = [];
+    const parSeance = {};
+
+    QUESTIONS.forEach(q => {
+      const options = q.options.slice(0, LETTRES.length);
+      const valides = options.map((t, i) => LETTRES[i]);
+      const texte = l => { const i = LETTRES.indexOf(l); return options[i] != null ? l + ". " + options[i] : l; };
+      let rep = (reponses[q.id] || []).slice();
+      const nsp = rep.indexOf("?") !== -1;
+      rep = rep.filter((x, i, arr) => valides.indexOf(x) !== -1 && arr.indexOf(x) === i).sort();
+      if (q.type !== "multiple") rep = rep.slice(0, 1);
+      const bonnes = String(q.bonnes || "").toUpperCase().split(/[^A-F]+/).filter(Boolean).sort();
+      const juste = rep.length > 0 && rep.length === bonnes.length && rep.every((x, k) => x === bonnes[k]);
+
+      const c = q.competence || "general";
+      if (!parComp[c]) parComp[c] = { obtenu: 0, total: 0 };
+      parComp[c].total += 1;
+      total += 1;
+      if (juste) { parComp[c].obtenu += 1; obtenu += 1; }
+      const s = q.seance || "autre";
+      if (!parSeance[s]) parSeance[s] = { obtenu: 0, total: 0 };
+      parSeance[s].total += 1;
+      if (juste) parSeance[s].obtenu += 1;
+      else if (q.notion && notions.indexOf(q.notion) === -1) notions.push(q.notion);
+
+      detail.push(q.id + " : " + (rep.length ? rep.join(",") : nsp ? "Je ne sais pas" : "Sans réponse") + (juste ? " ✓" : " ✗"));
+      correction.push({
+        question: q.question,
+        juste: juste,
+        votre: rep.length ? rep.map(texte) : [nsp ? "Je ne sais pas" : "Sans réponse"],
+        bonnes: bonnes.map(texte),
+        explication: q.explication || ""
+      });
+    });
+
+    const pct = (o, t) => t ? Math.round(100 * o / t) : 0;
+    const codes = COMPETENCES.map(c => c.code);
+    const ordreComp = codes.concat(Object.keys(parComp).filter(k => codes.indexOf(k) === -1));
+    const axes = ordreComp.filter(k => parComp[k]).map(k => {
+      const c = COMPETENCES.find(x => x.code === k) || { libelle: k, module: "" };
+      return { code: k, libelle: c.libelle, module: c.module, score: pct(parComp[k].obtenu, parComp[k].total) };
+    });
+    const score = pct(obtenu, total);
+    let niveau = NIVEAUX[0];
+    NIVEAUX.forEach(x => { if (score >= x.min) niveau = x; });
+    const seances = SEANCES.filter(s => parSeance[s.code]).map(s => ({
+      code: s.code, cle: s.cle, libelle: s.libelle, score: pct(parSeance[s.code].obtenu, parSeance[s.code].total)
+    }));
+
+    return {
+      score: score,
+      seances: seances,
+      niveau: niveau,
+      axes: axes,
+      forces: axes.filter(a => a.score >= CONFIG.seuilFort).sort((a, b) => b.score - a.score),
+      faiblesses: axes.filter(a => a.score < CONFIG.seuilFaible).sort((a, b) => a.score - b.score),
+      detail: detail,
+      correction: correction,
+      notions: notions,
+      duree: Math.round((Date.now() - debut) / 6000) / 10
+    };
+  }
+
+  /* ---------- Écran 3 : exercice de rédaction et retours sur la journée ---------- */
+  function exercicePour(equipe) {
+    const e = String(equipe || "").toLowerCase();
+    return EXERCICES.find(x => x.equipe && e.indexOf(x.equipe) !== -1) || EXERCICES.find(x => !x.equipe);
+  }
+
+  function ecranExercice() {
+    vider();
+    afficherIntro(false);
+    idx = ordre.length;
+    sauvegarderProgression();
+    const moi = participant(utilisateur);
+    const ex = exercicePour(moi ? moi.equipe : "");
+    if (!exo.criteres || exo.criteres.length !== CRITERES.length) exo.criteres = CRITERES.map(() => false);
+
+    const p = el("div", "panel");
+    const pr = el("div", "progress");
+    const cnt = el("div", "count");
+    cnt.appendChild(el("span", null, "Exercice de rédaction"));
+    cnt.appendChild(el("span", "chrono", "Dernière étape"));
+    pr.appendChild(cnt);
+    const bar = el("div", "bar");
+    const fill = el("i");
+    fill.style.width = "100%";
+    bar.appendChild(fill);
+    pr.appendChild(bar);
+    p.appendChild(pr);
+
+    p.appendChild(el("h2", null, "Rédigez votre demande, telle que vous l’écririez réellement"));
+    p.appendChild(el("p", "brief", ex.brief));
+
+    const fTa = el("div", "field");
+    const lbTa = el("label", "lbl", "Votre demande à l’assistant");
+    lbTa.htmlFor = "exo_prompt";
+    fTa.appendChild(lbTa);
+    const ta = el("textarea");
+    ta.id = "exo_prompt";
+    ta.className = "prompt";
+    ta.value = exo.texte || "";
+    ta.placeholder = "Écrivez comme vous le feriez un jour ordinaire…";
+    fTa.appendChild(ta);
+    p.appendChild(fTa);
+
+    const zoneGrille = el("div");
+    p.appendChild(zoneGrille);
+
+    const zoneRetours = el("div");
+    p.appendChild(zoneRetours);
+
+    const a = el("div", "actions");
+    const prec = el("button", "btn ghost", "Revenir aux questions");
+    prec.type = "button";
+    prec.addEventListener("click", () => { exo.texte = ta.value; idx = ordre.length - 1; sauvegarderProgression(); ecranQuestion(); });
+    const suiv = el("button", "btn", "Comparer à la grille");
+    suiv.type = "button";
+    a.appendChild(prec);
+    a.appendChild(suiv);
+    p.appendChild(a);
+    const err = el("p", "send-err");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    p.appendChild(err);
+
+    function majBouton() {
+      if (!exo.grille) suiv.disabled = ta.value.trim().length < 15;
+    }
+    ta.addEventListener("input", () => { exo.texte = ta.value; sauvegarderProgression(); majBouton(); });
+
+    function afficherGrilleEtRetours() {
+      ta.readOnly = true;
+      zoneGrille.innerHTML = "";
+      zoneGrille.appendChild(el("h3", null, "Votre demande contenait-elle ces six éléments ?"));
+      zoneGrille.appendChild(el("p", "help", "Relisez ce que vous avez écrit et cochez honnêtement. Cette auto-évaluation n’entre pas dans votre score."));
+      CRITERES.forEach((c, i) => {
+        const lab = el("label", "crit");
+        const cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = !!exo.criteres[i];
+        cb.addEventListener("change", () => { exo.criteres[i] = cb.checked; sauvegarderProgression(); });
+        const t = el("div");
+        t.appendChild(el("b", null, c.t));
+        t.appendChild(el("span", null, c.d));
+        lab.appendChild(cb);
+        lab.appendChild(t);
+        zoneGrille.appendChild(lab);
+      });
+      const mm = el("div", "model");
+      mm.appendChild(el("h4", null, "Une demande qui coche les six critères"));
+      mm.appendChild(el("div", null, ex.modele));
+      zoneGrille.appendChild(mm);
+
+      zoneRetours.innerHTML = "";
+      zoneRetours.appendChild(el("h3", null, "Votre retour sur la journée"));
+      [
+        { id: "retenu", libelle: "Qu’allez-vous appliquer dès demain dans votre travail ?", obligatoire: true },
+        { id: "flou", libelle: "Quelle notion de la journée reste floue pour vous ?", obligatoire: false,
+          aide: "Elle sera reprise lors du suivi après la formation." }
+      ].forEach(c => {
+        const f = el("div", "field");
+        const lb = el("label", "lbl", c.libelle);
+        lb.htmlFor = "retour_" + c.id;
+        if (c.obligatoire) { const s = el("span", "req", " *"); s.setAttribute("aria-hidden", "true"); lb.appendChild(s); }
+        f.appendChild(lb);
+        if (c.aide) f.appendChild(el("p", "help", c.aide));
+        const t = el("textarea");
+        t.id = "retour_" + c.id;
+        t.value = exo[c.id] || "";
+        if (c.obligatoire) t.setAttribute("aria-required", "true");
+        t.addEventListener("input", () => { exo[c.id] = t.value; sauvegarderProgression(); });
+        f.appendChild(t);
+        zoneRetours.appendChild(f);
+      });
+
+      suiv.textContent = "Envoyer mes réponses";
+      suiv.disabled = false;
+      prec.disabled = false;
+    }
+
+    suiv.addEventListener("click", () => {
+      if (!exo.grille) {
+        exo.texte = ta.value;
+        exo.grille = true;
+        sauvegarderProgression();
+        afficherGrilleEtRetours();
+        return;
+      }
+      const retenu = (exo.retenu || "").trim();
+      if (!retenu) {
+        err.textContent = "Indiquez ce que vous allez appliquer dès demain : c’est ce qui nous aide à préparer le suivi après la formation.";
+        err.hidden = false;
+        p.querySelector("#retour_retenu").focus();
+        return;
+      }
+      err.hidden = true;
+      envoyer(suiv, err);
+    });
+
+    if (exo.grille) afficherGrilleEtRetours(); else majBouton();
+    app.appendChild(p);
+    if (!exo.grille) ta.focus();
+  }
+
+  /* ---------- Comparaison avec les tests précédents (T0, T1, T2) ---------- */
+  const TESTS = ["t0", "t1", "t2", "t3"];
+  const NOM_TEST = { t0: "T0", t1: "T1", t2: "T2", t3: "T3", t4: "T4" };
+  function comparer(r) {
+    const moi = participant(utilisateur);
+    const hist = {};
+    TESTS.forEach(t => { hist[t] = moi && moi[t] ? moi[t] : null; });
+    const refCle = ["t3", "t2", "t1", "t0"].find(t => hist[t]) || null;
+    const ref = refCle ? hist[refCle] : null;
+    r.hist = hist;
+    r.ref = ref;
+    r.refNom = refCle ? NOM_TEST[refCle] : null;
+    r.axes.forEach(a => {
+      a.ref = ref && typeof ref[a.code] === "number" ? ref[a.code] : null;
+      a.delta = a.ref == null ? null : a.score - a.ref;
+      a.t0 = hist.t0 && typeof hist.t0[a.code] === "number" ? hist.t0[a.code] : null;
+      a.delta0 = a.t0 == null ? null : a.score - a.t0;
+    });
+    r.deltaGlobal = ref ? r.score - ref.score : null;
+    r.delta0 = hist.t0 ? r.score - hist.t0.score : null;
+    r.progres = r.axes.filter(a => a.delta != null && a.delta > 0).sort((a, b) => b.delta - a.delta);
+    r.aConsolider = r.axes.filter(a => a.score < CONFIG.seuilFaible || (a.delta != null && a.delta < 0))
+      .sort((a, b) => a.score - b.score);
+    r.exo = {
+      texte: (exo.texte || "").trim(),
+      score: (exo.criteres || []).filter(Boolean).length,
+      criteres: CRITERES.filter((c, i) => exo.criteres && exo.criteres[i]).map(c => c.t)
+    };
+    return r;
+  }
+  const signe = d => d == null ? "–" : d > 0 ? "+" + d : d < 0 ? "−" + Math.abs(d) : "=";
+  /* ---------- Envoi vers le Google Form ---------- */
+  function envoyer(btn, err) {
+    if (envoiEnCours) return;
+    envoiEnCours = true;
+    btn.disabled = true;
+    btn.textContent = "Envoi en cours…";
+    err.hidden = true;
+
+    const r = comparer(corriger());
+    const historique = {};
+    TESTS.forEach(t => { historique[t] = r.hist[t]; });
+    historique.t4 = { score: r.score };
+    r.axes.forEach(a => { historique.t4[a.code] = a.score; });
+    const valeurs = Object.assign({}, identite, {
+      score: r.score,
+      niveau: r.niveau.code + " – " + r.niveau.nom,
+      ref_test: r.refNom || "aucun",
+      ref_score: r.ref ? r.ref.score : "aucun",
+      progression: r.deltaGlobal == null ? "aucun test précédent" : signe(r.deltaGlobal) + " depuis le " + r.refNom,
+      progression_t0: r.delta0 == null ? "pas de T0" : signe(r.delta0),
+      historique: JSON.stringify(historique),
+      competences: r.axes.map(a => a.libelle + " : " + a.score + " %" + (a.ref != null ? " (" + r.refNom + " " + a.ref + " %, " + signe(a.delta) + ")" : "")).join(" | "),
+      progres: r.progres.map(a => a.libelle + " " + signe(a.delta)).join(", "),
+      a_consolider: r.aConsolider.map(a => a.libelle + " (" + a.score + " %)").join(", "),
+      notions_a_revoir: r.notions.join(" | "),
+      prompt_texte: r.exo.texte,
+      prompt_auto: r.exo.score + "/6" + (r.exo.criteres.length ? " (" + r.exo.criteres.join(", ") + ")" : ""),
+      retenu: (exo.retenu || "").trim().slice(0, 2000),
+      flou: (exo.flou || "").trim().slice(0, 2000),
+      detail: r.detail.join(" | "),
+      duree: r.duree
+    });
+    r.axes.forEach(a => { valeurs[a.code] = a.score; });
+    r.seances.forEach(s => { valeurs[s.cle] = s.score; });
+    valeurs.identifiant = utilisateur;
+
+    const data = new URLSearchParams();
+    Object.keys(valeurs).forEach(k => {
+      const entry = formulaire.map[normaliser(k)];
+      if (entry) data.append(entry, String(valeurs[k]));
+    });
+
+    fetch(formulaire.action, { method: "POST", mode: "no-cors", body: data })
+      .then(() => {
+        envoiEnCours = false;
+        enCours = false;
+        effacerProgression();
+        ecranBilan(r);
+      })
+      .catch(() => {
+        envoiEnCours = false;
+        btn.disabled = false;
+        btn.textContent = "Envoyer mes réponses";
+        err.textContent = "L’envoi a échoué. Vos réponses sont conservées sur cette page : vérifiez votre connexion internet, puis cliquez de nouveau sur « Envoyer mes réponses ».";
+        err.hidden = false;
+      });
+  }
+
+  /* ---------- Écran 4 : le bilan (même présentation que le T1 et le T2, avec la trajectoire T0 → T4) ---------- */
+  function ecranBilan(r) {
+    vider();
+    afficherIntro(false);
+    const p = el("div", "panel bilan");
+    p.appendChild(el("h2", "b-title", "Bilan T4 · Juridique" + (identite.prenom ? ", " + identite.prenom : "")));
+
+    const hi = r.progres[0];
+    const lo = r.axes.slice().sort((a, b) => a.score - b.score)[0];
+    let lede = "";
+    if (hi) lede = "Depuis le " + r.refNom + ", votre plus forte progression porte sur « " + hi.libelle + " » (" + signe(hi.delta) + " points).";
+    else if (r.ref) lede = "Aucun axe n’est en hausse par rapport au " + r.refNom + " : le suivi après la formation sera l’occasion de consolider.";
+    else lede = "Pas d’évaluation précédente enregistrée à votre nom : ce bilan sert de point de départ.";
+    if (lo && lo.score < CONFIG.seuilFort) lede += " La marge de progression la plus nette se situe sur « " + lo.libelle + " ».";
+    p.appendChild(el("p", "b-lede", lede));
+
+    // Indice global, niveau et repères des tests précédents
+    const head = el("div", "b-head");
+    const badge = el("div", "badge");
+    badge.appendChild(el("div", "lvl", r.niveau.nom));
+    badge.appendChild(el("div", "b-score", r.niveau.code + " · indice " + r.score + " / 100"));
+    const lad = el("div", "ladder");
+    NIVEAUX.slice().reverse().forEach(x => {
+      const ici = TESTS.filter(t => r.hist[t] && niveauDe(r.hist[t].score).code === x.code).map(t => NOM_TEST[t]);
+      const actuel = x.code === r.niveau.code;
+      const rr = el("div", "rung" + (actuel ? " on" : "") + (!actuel && ici.length ? " was" : ""));
+      rr.appendChild(el("span", null, x.code + " · " + x.nom));
+      const tags = ici.concat(actuel ? ["T4"] : []);
+      if (tags.length) rr.appendChild(el("em", null, tags.join(" · ")));
+      lad.appendChild(rr);
+    });
+    badge.appendChild(lad);
+    head.appendChild(badge);
+
+    const kpis = el("div", "kpis");
+    [
+      [r.hist.t0 ? String(r.hist.t0.score) : "–", "Indice au test de positionnement (T0)"],
+      [String(r.score), "Indice T4 (Jour 2 juridique)"],
+      [r.delta0 == null ? "–" : signe(r.delta0), "Points gagnés depuis le T0"],
+      [r.deltaGlobal == null ? "–" : signe(r.deltaGlobal), r.refNom ? "Écart avec le " + r.refNom : "Écart avec le test précédent"]
+    ].forEach(k => {
+      const d = el("div");
+      d.appendChild(el("b", null, k[0]));
+      d.appendChild(el("span", null, k[1]));
+      kpis.appendChild(d);
+    });
+    head.appendChild(kpis);
+    p.appendChild(head);
+
+    // Trajectoire de l’indice global : T0 → T1 → T2 → T3 → T4
+    p.appendChild(el("h3", null, "Votre trajectoire"));
+    const traj = el("div", "traj");
+    traj.setAttribute("role", "img");
+    const etapes = TESTS.map(t => ({ nom: NOM_TEST[t], score: r.hist[t] ? r.hist[t].score : null }))
+      .concat([{ nom: "T4", score: r.score, actuel: true }]);
+    traj.setAttribute("aria-label", "Indice global : " + etapes.map(e => e.nom + " " + (e.score == null ? "non passé" : e.score)).join(", "));
+    const hauts = [];
+    etapes.forEach(e => {
+      const c = el("div", "step" + (e.actuel ? " now" : "") + (e.score == null ? " none" : ""));
+      c.title = e.nom + " : " + (e.score == null ? "non passé" : e.score + " / 100");
+      const col = el("div", "col");
+      const bar = el("i");
+      col.appendChild(bar);
+      c.appendChild(el("b", null, e.score == null ? "–" : String(e.score)));
+      c.appendChild(col);
+      c.appendChild(el("span", null, e.nom));
+      traj.appendChild(c);
+      if (e.score != null) hauts.push([bar, e.score]);
+    });
+    p.appendChild(traj);
+
+    // Résultats par demi-journée
+    if (r.seances.length) {
+      p.appendChild(el("h3", null, "Résultats par demi-journée"));
+      r.seances.forEach(s => {
+        const w = el("div", "scale-kpi");
+        const hh = el("div", "scale-head");
+        hh.appendChild(el("div", "scale-name", s.libelle));
+        hh.appendChild(el("div", "scale-val", s.score + " / 100"));
+        w.appendChild(hh);
+        const g = el("div", "gauge " + (s.score >= 66 ? "g-ok" : s.score >= 46 ? "g-mid" : "g-low"));
+        const i = el("i");
+        g.appendChild(i);
+        w.appendChild(g);
+        p.appendChild(w);
+        hauts.push([i, s.score, true]);
+      });
+    }
+
+    // Détail par axe : jauge T4, repère du test précédent, écart
+    p.appendChild(el("h3", null, "Détail par compétence"));
+    p.appendChild(el("p", "help", r.ref ? "La barre indique votre score T4, le trait vertical votre score au " + r.refNom + "." : "Score T4 par compétence."));
+    r.axes.forEach(a => {
+      const w = el("div", "scale-kpi");
+      const hh = el("div", "scale-head");
+      hh.appendChild(el("div", "scale-name", a.libelle));
+      const val = el("div", "scale-val", a.score + " / 100");
+      if (a.delta != null) val.appendChild(el("span", "delta " + (a.delta > 0 ? "up" : a.delta < 0 ? "down" : "flat"), signe(a.delta)));
+      hh.appendChild(val);
+      w.appendChild(hh);
+      const g = el("div", "gauge " + (a.score >= 66 ? "g-ok" : a.score >= 46 ? "g-mid" : "g-low"));
+      const i = el("i");
+      g.appendChild(i);
+      if (a.ref != null) {
+        const m = el("b", "t0mark");
+        m.style.left = Math.min(Math.max(a.ref, 0), 100) + "%";
+        m.title = r.refNom + " : " + a.ref + " %";
+        g.appendChild(m);
+      }
+      w.appendChild(g);
+      const t = el("div", "ticks");
+      NIVEAUX.forEach(n => { const s = el("span", null, n.code); s.style.left = n.min + "%"; t.appendChild(s); });
+      w.appendChild(t);
+      p.appendChild(w);
+      hauts.push([i, a.score, true]);
+    });
+
+    p.appendChild(el("h3", null, r.refNom ? "Progression depuis le " + r.refNom : "Progression"));
+    if (r.progres.length) {
+      const ul = el("ul", "items good");
+      r.progres.forEach(a => ul.appendChild(el("li", null, a.libelle + " : " + a.ref + " % → " + a.score + " % (" + signe(a.delta) + ")")));
+      p.appendChild(ul);
+    } else {
+      p.appendChild(el("p", "muted", r.ref ? "Pas de hausse mesurée sur cet échantillon de questions." : "Comparaison impossible : aucune évaluation précédente à votre nom."));
+    }
+
+    p.appendChild(el("h3", null, "À consolider après la formation"));
+    if (r.aConsolider.length) {
+      const ul = el("ul", "items todo");
+      r.aConsolider.forEach(a => {
+        const li = el("li", null, a.libelle + " (" + a.score + " %" + (a.delta != null && a.delta < 0 ? ", " + signe(a.delta) + " depuis le " + r.refNom : "") + ")");
+        if (a.module) li.appendChild(el("span", "mod", a.module));
+        ul.appendChild(li);
+      });
+      p.appendChild(ul);
+    } else {
+      p.appendChild(el("p", "muted", "Aucune compétence sous le seuil de " + CONFIG.seuilFaible + " %, et aucune en recul."));
+    }
+
+    if (r.notions.length) {
+      p.appendChild(el("h3", null, "Notions du Jour 2 à revoir"));
+      const ul = el("ul", "notions");
+      r.notions.forEach(n => ul.appendChild(el("li", null, n)));
+      p.appendChild(ul);
+    }
+
+    if (r.exo.texte) {
+      p.appendChild(el("h3", null, "Votre demande rédigée"));
+      const y = el("div", "model");
+      y.appendChild(el("h4", null, r.exo.score + " critère" + (r.exo.score > 1 ? "s" : "") + " sur 6 selon votre auto-évaluation"));
+      y.appendChild(el("div", null, r.exo.texte));
+      p.appendChild(y);
+    }
+
+    if (CONFIG.afficherCorrection) {
+      p.appendChild(el("h3", null, "Correction"));
+      r.correction.forEach((c, i) => {
+        const d = el("div", "corr");
+        d.appendChild(el("p", null, (i + 1) + ". " + c.question));
+        d.appendChild(el("p", "verdict " + (c.juste ? "ok" : "ko"), c.juste ? "Bonne réponse" : "Réponse incorrecte"));
+        d.appendChild(el("p", "muted", "Votre réponse : " + c.votre.join(" ; ")));
+        if (!c.juste) d.appendChild(el("p", "muted", "Réponse attendue : " + c.bonnes.join(" ; ")));
+        if (c.explication) d.appendChild(el("p", null, c.explication));
+        p.appendChild(d);
+      });
+    }
+
+    if (CONFIG.messageFin) p.appendChild(el("p", "fin", CONFIG.messageFin));
+    if (r.ref) p.appendChild(el("p", "note", "Les questions du T4 ne sont pas celles des tests précédents : l’écart par compétence est un indicateur de tendance, pas une mesure au point près."));
+
+    const ref = el("p", "ref");
+    const d = new Date();
+    const deuxCh = x => String(x).padStart(2, "0");
+    ref.textContent = "Passé le " + deuxCh(d.getDate()) + "/" + deuxCh(d.getMonth() + 1) + "/" + d.getFullYear() +
+      " à " + deuxCh(d.getHours()) + "h" + deuxCh(d.getMinutes()) +
+      " · Durée : " + r.duree + " min · Référence : " + utilisateur;
+    p.appendChild(ref);
+
+    const aFin = el("div", "actions end noprint");
+    const bImp = el("button", "btn ghost", "Imprimer ou enregistrer en PDF");
+    bImp.type = "button";
+    bImp.addEventListener("click", () => window.print());
+    aFin.appendChild(bImp);
+    p.appendChild(aFin);
+
+    app.appendChild(p);
+    requestAnimationFrame(() => requestAnimationFrame(() => hauts.forEach(([f, s, largeur]) => {
+      if (largeur) f.style.width = Math.max(s, 1.5) + "%";
+      else f.style.height = Math.max(s, 2) + "%";
+    })));
+  }
+  function niveauDe(score) {
+    let n = NIVEAUX[0];
+    NIVEAUX.forEach(x => { if (score >= x.min) n = x; });
+    return n;
+  }
+
+  window.addEventListener("beforeunload", e => {
+    if (enCours) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  initialiser();
+})();
+</script>
+</body>
+</html>
